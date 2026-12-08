@@ -343,18 +343,18 @@ class Store private constructor(ctx: Context) {
     }
 
     /**
-     * Red-triangle delay: pushes this dose an hour from now, at most [DoseRecord.MAX_DELAYS] times.
-     * Returns the new time, or null if the limit is already reached.
+     * Red-triangle delay: pushes this dose [minutes] on from now, at most [DoseRecord.MAX_DELAYS]
+     * times. Returns the new time, or null if the limit is already reached.
      */
-    fun delayDose(key: String, hours: Int = 1): Long? {
+    fun delayDose(key: String, minutes: Int = DoseRecord.DELAY_MIN): Long? {
         val used = records[key]?.delays ?: 0
         if (used >= DoseRecord.MAX_DELAYS) return null
-        val newTime = System.currentTimeMillis() + hours * 3_600_000L
+        val newTime = System.currentTimeMillis() + minutes * 60_000L
         updateRecord(key) {
-            it.copy(shiftedTo = newTime, shiftReason = "delayed ${used + 1}h by user", delays = used + 1)
+            it.copy(shiftedTo = newTime, shiftReason = "delayed $minutes min by user (${used + 1})", delays = used + 1)
         }
         if (ringingKey == key) { ringingKey = null; snoozeUntil = 0 }
-        log("${labelFor(key)} dose delayed 1 hour to ${TimeFmt.hm(newTime)} (delay ${used + 1} of ${DoseRecord.MAX_DELAYS})")
+        log("${labelFor(key)} dose delayed $minutes min to ${TimeFmt.hm(newTime)} (delay ${used + 1} of ${DoseRecord.MAX_DELAYS})")
         return newTime
     }
 

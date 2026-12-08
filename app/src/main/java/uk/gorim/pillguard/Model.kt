@@ -199,7 +199,7 @@ data class DoseRecord(
     val snoozes: Int = 0,
     /** A "not confirmed" alert was sent to the carer for this dose. */
     val alerted: Boolean = false,
-    /** Times the red triangle has pushed this dose back an hour. Capped at MAX_DELAYS. */
+    /** Times the red triangle has pushed this dose back. Capped at MAX_DELAYS. */
     val delays: Int = 0,
 ) {
     fun toJson(): JSONObject = JSONObject()
@@ -209,7 +209,15 @@ data class DoseRecord(
         .put("delays", delays)
 
     companion object {
-        /** An hour's delay is an escape hatch, not a routine; two is the most allowed. */
+        /**
+         * How far one press of the red triangle pushes a dose back. Half an hour is the delay he
+         * actually asks for; an hour overshot every time and dragged the rest of the day with it.
+         * Everything that mentions the delay — the alarm screen, the test wording, the carer's
+         * alert and the log — reads this, so none of them can disagree with what happens.
+         */
+        const val DELAY_MIN = 30
+
+        /** A delay is an escape hatch, not a routine; two is the most allowed. */
         const val MAX_DELAYS = 2
 
         fun fromJson(o: JSONObject) = DoseRecord(

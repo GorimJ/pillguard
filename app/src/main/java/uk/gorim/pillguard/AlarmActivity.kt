@@ -254,7 +254,10 @@ class AlarmActivity : AppCompatActivity() {
         )
     }
 
-    /** Red triangle: an hour's delay, twice at most, and the carer is told loudly each time. */
+    /**
+     * Red triangle: puts the dose off by DoseRecord.DELAY_MIN minutes, twice at most, and the carer
+     * is told loudly each time. Every figure on this screen comes from that one constant.
+     */
     private fun confirmDelay() {
         val k = key ?: return
         val store = Store.get(this)
@@ -270,7 +273,7 @@ class AlarmActivity : AppCompatActivity() {
         if (isTest) {
             findViewById<TextView>(R.id.delayNewTime).text = "This is only a test"
             findViewById<TextView>(R.id.delayCount).text =
-                "On a real alarm this puts the pills off an hour and tells your carer. Nothing happens now."
+                "On a real alarm this puts the pills off ${DoseRecord.DELAY_MIN} minutes and tells your carer. Nothing happens now."
             yes.visibility = android.view.View.VISIBLE
             no.text = "No, keep it"
             no.setOnClickListener { hideDelayPanel() }
@@ -295,7 +298,7 @@ class AlarmActivity : AppCompatActivity() {
             return
         }
 
-        val newTime = now + 3_600_000L
+        val newTime = now + DoseRecord.DELAY_MIN * 60_000L
         findViewById<TextView>(R.id.delayNewTime).text = "Alarm comes back at ${TimeFmt.hm(newTime)}"
         findViewById<TextView>(R.id.delayCount).text =
             "Delay ${inst.delays + 1} of ${DoseRecord.MAX_DELAYS}. Your carer will be told."

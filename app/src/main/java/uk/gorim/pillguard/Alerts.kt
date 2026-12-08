@@ -65,7 +65,7 @@ object Alerts {
         val body = StringBuilder("Pushed back to ${TimeFmt.hm(newTime)}. Delay $delayNo of ${DoseRecord.MAX_DELAYS}")
         body.append(if (delayNo >= DoseRecord.MAX_DELAYS) " — no more delays allowed." else ".")
         clash?.let { body.append("\nThis now sits close to the ${it.label.lowercase()} dose at ${TimeFmt.hm(it.effectiveMillis)}.") }
-        send(ctx, "$label medication DELAYED an hour", body.toString(), priority = 5)
+        send(ctx, "$label medication DELAYED ${DoseRecord.DELAY_MIN} min", body.toString(), priority = 5)
     }
 
     /** "I'm going out": the carer should know the phone has been told to stay quiet, and why. */

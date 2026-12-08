@@ -11,7 +11,9 @@ import androidx.appcompat.app.AppCompatActivity
 class LogActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = getString(R.string.history)
+        // The version rides on the diary screen: it is the one place a carer already goes when
+        // something looks wrong, and it answers "which build is on the phone?" without a hunt.
+        title = getString(R.string.history) + "  ·  v" + appVersion()
         val pad = (16 * resources.displayMetrics.density).toInt()
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad) }
 
@@ -43,4 +45,8 @@ class LogActivity : AppCompatActivity() {
 
         setContentView(ScrollView(this).apply { addView(root) })
     }
+
+    /** Read from the installed package, so it cannot fall out of step with the APK. */
+    private fun appVersion(): String =
+        runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
 }
